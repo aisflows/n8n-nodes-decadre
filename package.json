@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-decadre",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "n8n community node for DeCadre — AI video reference analyzer turning videos into Image/Video/Audio AI prompts, .cube LUTs, storyboards, and NLE/Blender timelines.",
   "keywords": [
     "n8n-community-node-package",
