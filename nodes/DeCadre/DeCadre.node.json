@@ -1,0 +1,31 @@
+{
+  "node": "n8n-nodes-decadre.deCadre",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["AI", "Marketing & Content", "Productivity"],
+  "subcategories": {
+    "AI": ["Root Nodes", "Tools"]
+  },
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://aisflows.com/decadre/?tab=mcp"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://aisflows.com/decadre/"
+      }
+    ]
+  },
+  "alias": [
+    "video analyzer",
+    "storyboard",
+    "video prompts",
+    "seedance",
+    "kling",
+    "lut",
+    "blender previs",
+    "davinci resolve"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "name": "DeCadre Pro: Video Breakdown to Telegram Digest (Prompts + LUT + Timelines)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Analyze Reference Video with DeCadre",
+        "formDescription": "Paste any public video link (YouTube, Google Drive, Dropbox, MP4) to generate AI prompts, .cube LUT, and editor timelines.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Video URL", "fieldType": "text", "requiredField": true },
+            {
+              "fieldLabel": "Mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [{ "option": "standard" }, { "option": "pro" }]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Language",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [{ "option": "en" }, { "option": "ru" }, { "option": "es" }, { "option": "de" }]
+              },
+              "requiredField": true
+            }
+          ]
+        }
+      },
+      "id": "form-trigger",
+      "name": "Form Trigger (Video Link)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "resource": "analysis",
+        "operation": "analyzeAndWait",
+        "sourceUrl": "={{ $json['Video URL'] }}",
+        "preset": "={{ $json['Mode'] }}",
+        "language": "={{ $json['Language'] }}",
+        "additionalOptions": {
+          "maxTotalWaitSec": 300,
+          "pollIntervalSec": 5
+        }
+      },
+      "id": "decadre-pro",
+      "name": "DeCadre: Run Breakdown",
+      "type": "n8n-nodes-decadre.deCadre",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "resource": "artifact",
+        "operation": "read",
+        "jobId": "={{ $json.job_id || $json.session_id }}",
+        "artifact": "human_summary.md"
+      },
+      "id": "decadre-summary",
+      "name": "DeCadre: Read Summary",
+      "type": "n8n-nodes-decadre.deCadre",
+      "typeVersion": 1,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ 'DeCadre breakdown ready!\\nReport: https://aisflows.com/decadre/?job=' + ($('DeCadre: Run Breakdown').item.json.job_id || '') + '\\n\\n' + ($json.text || '').slice(0, 3200) }}",
+        "additionalFields": {}
+      },
+      "id": "telegram-send",
+      "name": "Telegram: Send Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "Form Trigger (Video Link)": {
+      "main": [[{ "node": "DeCadre: Run Breakdown", "type": "main", "index": 0 }]]
+    },
+    "DeCadre: Run Breakdown": {
+      "main": [[{ "node": "DeCadre: Read Summary", "type": "main", "index": 0 }]]
+    },
+    "DeCadre: Read Summary": {
+      "main": [[{ "node": "Telegram: Send Digest", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "decadre-template-02"
+  }
+}

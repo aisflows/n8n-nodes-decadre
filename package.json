@@ -1,0 +1,64 @@
+{
+  "name": "n8n-nodes-decadre",
+  "version": "1.0.0",
+  "description": "n8n community node for DeCadre — AI video reference analyzer turning videos into Image/Video/Audio AI prompts, .cube LUTs, storyboards, and NLE/Blender timelines.",
+  "keywords": [
+    "n8n-community-node-package",
+    "decadre",
+    "video-analysis",
+    "ai-prompts",
+    "storyboard",
+    "video-production",
+    "mcp"
+  ],
+  "license": "MIT",
+  "homepage": "https://aisflows.com/decadre/",
+  "author": {
+    "name": "AIS FLOWS",
+    "email": "support@aisflows.com",
+    "url": "https://aisflows.com/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aisflows/n8n-nodes-decadre.git"
+  },
+  "main": "dist/nodes/DeCadre/DeCadre.node.js",
+  "files": [
+    "dist",
+    "templates",
+    "LICENSE",
+    "README.md"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/DeCadreApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/DeCadre/DeCadre.node.js"
+    ]
+  },
+  "scripts": {
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});\"",
+    "build": "npm run clean && tsc && node scripts/copy-assets.mjs",
+    "lint": "eslint \"nodes/**/*.ts\" \"credentials/**/*.ts\"",
+    "test": "node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run build && npm run lint && npm test"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "n8n-workflow": ">=1.70.0 || >=2.0.0"
+  },
+  "devDependencies": {
+    "@n8n/eslint-plugin-community-nodes": "^1.9.0",
+    "@types/node": "^22.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "n8n-workflow": "^2.36.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.15.0"
+  }
+}

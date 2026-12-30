@@ -1,0 +1,54 @@
+{
+  "name": "DeCadre: AI Video Director Agent (n8n AI Tool)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "chat-trigger",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a creative video director assistant powered by DeCadre. Before running a video breakdown, always confirm Standard (1 credit) vs Pro Deep (2 credits) and report language with the user. After completion, present the visual report link, key scenes, and ask which specialist pack (Image/Video prompts, Ref Swap, Color LUT, Audio, Resolve/Premiere/CapCut, or Blender 3D Previs) to extract next."
+        }
+      },
+      "id": "ai-agent",
+      "name": "AI Video Director Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "resource": "analysis",
+        "operation": "analyzeAndWait",
+        "sourceUrl": "={{ $fromAI('sourceUrl', 'Public HTTPS video URL to analyze') }}",
+        "preset": "={{ $fromAI('preset', 'Analysis mode: standard (1 credit) or pro (2 credits)') }}",
+        "language": "={{ $fromAI('language', '2-letter language code: en, ru, es, de, fr, etc.') }}"
+      },
+      "id": "decadre-tool",
+      "name": "DeCadre Tool",
+      "type": "n8n-nodes-decadre.deCadreTool",
+      "typeVersion": 1,
+      "position": [640, 520]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [[{ "node": "AI Video Director Agent", "type": "main", "index": 0 }]]
+    },
+    "DeCadre Tool": {
+      "ai_tool": [[{ "node": "AI Video Director Agent", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "decadre-template-03"
+  }
+}

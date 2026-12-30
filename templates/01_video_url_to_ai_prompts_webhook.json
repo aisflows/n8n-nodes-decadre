@@ -1,0 +1,77 @@
+{
+  "name": "DeCadre: Video URL to AI Prompts & Film Brief (Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "decadre-analyze",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-in",
+      "name": "Webhook (Video URL)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "analysis",
+        "operation": "analyzeAndWait",
+        "sourceUrl": "={{ $json.body.video_url }}",
+        "preset": "={{ $json.body.preset || 'standard' }}",
+        "language": "={{ $json.body.language || 'en' }}",
+        "additionalOptions": {
+          "maxTotalWaitSec": 240,
+          "pollIntervalSec": 5
+        }
+      },
+      "id": "decadre-analyze",
+      "name": "DeCadre: Analyze & Wait",
+      "type": "n8n-nodes-decadre.deCadre",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "resource": "artifact",
+        "operation": "read",
+        "jobId": "={{ $json.job_id || $json.session_id }}",
+        "artifact": "film_brief.md"
+      },
+      "id": "decadre-brief",
+      "name": "DeCadre: Read Film Brief",
+      "type": "n8n-nodes-decadre.deCadre",
+      "typeVersion": 1,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { job_id: $('DeCadre: Analyze & Wait').item.json.job_id, film_brief: $json.text } }}",
+        "options": {}
+      },
+      "id": "webhook-out",
+      "name": "Respond JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "Webhook (Video URL)": {
+      "main": [[{ "node": "DeCadre: Analyze & Wait", "type": "main", "index": 0 }]]
+    },
+    "DeCadre: Analyze & Wait": {
+      "main": [[{ "node": "DeCadre: Read Film Brief", "type": "main", "index": 0 }]]
+    },
+    "DeCadre: Read Film Brief": {
+      "main": [[{ "node": "Respond JSON", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "decadre-template-01"
+  }
+}
