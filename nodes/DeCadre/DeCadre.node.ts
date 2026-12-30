@@ -10,17 +10,17 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 import { deCadreApiRequest, sleepMs } from './apiClient';
 
 const LANGUAGE_OPTIONS = [
-  { name: 'English (en)', value: 'en' },
-  { name: 'Russian (ru)', value: 'ru' },
-  { name: 'Arabic (ar)', value: 'ar' },
-  { name: 'German (de)', value: 'de' },
-  { name: 'Chinese (zh)', value: 'zh' },
-  { name: 'Korean (ko)', value: 'ko' },
-  { name: 'Portuguese (pt)', value: 'pt' },
-  { name: 'French (fr)', value: 'fr' },
-  { name: 'Spanish (es)', value: 'es' },
-  { name: 'Japanese (ja)', value: 'ja' },
-  { name: 'Hindi (hi)', value: 'hi' },
+  { name: 'English', value: 'en' },
+  { name: 'Russian', value: 'ru' },
+  { name: 'Arabic', value: 'ar' },
+  { name: 'German', value: 'de' },
+  { name: 'Chinese', value: 'zh' },
+  { name: 'Korean', value: 'ko' },
+  { name: 'Portuguese', value: 'pt' },
+  { name: 'French', value: 'fr' },
+  { name: 'Spanish', value: 'es' },
+  { name: 'Japanese', value: 'ja' },
+  { name: 'Hindi', value: 'hi' },
 ];
 
 const ARTIFACT_OPTIONS = [
@@ -110,16 +110,10 @@ export class DeCadre implements INodeType {
             action: 'Analyze video and wait for result',
           },
           {
-            name: 'Start',
-            value: 'start',
-            description: 'Start an asynchronous video breakdown job and return its job ID immediately',
-            action: 'Start a video analysis',
-          },
-          {
-            name: 'Get Status',
-            value: 'getStatus',
-            description: 'Check current progress and stage for a running or completed job',
-            action: 'Get analysis status',
+            name: 'Cancel / Archive',
+            value: 'delete',
+            description: 'Cancel an active job (auto-refunding credits) or archive a finished job',
+            action: 'Cancel or archive an analysis',
           },
           {
             name: 'Get Result',
@@ -128,10 +122,10 @@ export class DeCadre implements INodeType {
             action: 'Get completed analysis result',
           },
           {
-            name: 'Upgrade to Pro',
-            value: 'upgrade',
-            description: 'Upgrade a completed URL-based Standard job to Pro Deep for +1 credit',
-            action: 'Upgrade analysis to Pro Deep',
+            name: 'Get Status',
+            value: 'getStatus',
+            description: 'Check current progress and stage for a running or completed job',
+            action: 'Get analysis status',
           },
           {
             name: 'List Recent',
@@ -140,10 +134,16 @@ export class DeCadre implements INodeType {
             action: 'List recent analyses',
           },
           {
-            name: 'Cancel / Archive',
-            value: 'delete',
-            description: 'Cancel an active job (auto-refunding credits) or archive a finished job',
-            action: 'Cancel or archive an analysis',
+            name: 'Start',
+            value: 'start',
+            description: 'Start an asynchronous video breakdown job and return its job ID immediately',
+            action: 'Start a video analysis',
+          },
+          {
+            name: 'Upgrade to Pro',
+            value: 'upgrade',
+            description: 'Upgrade a completed URL-based Standard job to Pro Deep for +1 credit',
+            action: 'Upgrade analysis to pro',
           },
         ],
         default: 'analyzeAndWait',
@@ -216,7 +216,7 @@ export class DeCadre implements INodeType {
         required: true,
         options: LANGUAGE_OPTIONS,
         default: 'en',
-        description: 'Output language for the breakdown summary and notes (AI generation prompts stay in English).',
+        description: 'Output language for the breakdown summary and notes (AI generation prompts stay in English)',
         displayOptions: {
           show: {
             resource: ['analysis'],
@@ -243,7 +243,7 @@ export class DeCadre implements INodeType {
             type: 'string',
             default: '',
             placeholder: 'workflow-run-2026-001',
-            description: 'Optional 8-128 char key (A-Za-z0-9._:-) to safely deduplicate retries without double-charging.',
+            description: 'Optional 8-128 char key (A-Za-z0-9._:-) to safely deduplicate retries without double-charging',
           },
           {
             displayName: 'Max Total Wait (Seconds)',
@@ -251,7 +251,7 @@ export class DeCadre implements INodeType {
             type: 'number',
             typeOptions: { minValue: 20, maxValue: 600 },
             default: 240,
-            description: 'Used by Analyze Video (Start & Wait): maximum total seconds to poll before returning status.',
+            description: 'Used by Analyze Video (Start & Wait): maximum total seconds to poll before returning status',
           },
           {
             displayName: 'Poll Interval (Seconds)',
@@ -259,7 +259,7 @@ export class DeCadre implements INodeType {
             type: 'number',
             typeOptions: { minValue: 3, maxValue: 20 },
             default: 5,
-            description: 'Used by Analyze Video (Start & Wait): delay between status checks.',
+            description: 'Used by Analyze Video (Start & Wait): delay between status checks',
           },
         ],
       },
@@ -272,7 +272,7 @@ export class DeCadre implements INodeType {
         required: true,
         default: '',
         placeholder: 'job-...',
-        description: 'Job ID returned by Start or List Recent.',
+        description: 'Job ID returned by Start or List Recent',
         displayOptions: {
           show: {
             resource: ['analysis'],
@@ -287,7 +287,7 @@ export class DeCadre implements INodeType {
         required: true,
         default: '',
         placeholder: 'job-...',
-        description: 'Completed DeCadre job ID.',
+        description: 'Completed DeCadre job ID',
         displayOptions: {
           show: {
             resource: ['artifact'],
@@ -359,7 +359,7 @@ export class DeCadre implements INodeType {
         required: true,
         options: ARTIFACT_OPTIONS,
         default: 'creator_compact.json',
-        description: 'Structured output file to download from the completed analysis.',
+        description: 'Structured output file to download from the completed analysis',
         displayOptions: {
           show: {
             resource: ['artifact'],
